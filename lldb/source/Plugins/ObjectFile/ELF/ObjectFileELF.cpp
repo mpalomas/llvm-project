@@ -3567,8 +3567,7 @@ void ObjectFileELF::ParseSymtab(Symtab &lldb_symtab) {
             entry_point_has_non_synthetic_symbol = !symbol->IsSynthetic();
             return !entry_point_has_non_synthetic_symbol;
           });
-      lldb_symtab.SetEntryPointHasNonSyntheticSymbol(
-          entry_point_has_non_synthetic_symbol);
+      lldb_symtab.SetEntryPointHasNonSyntheticSymbol(entry_point_has_non_synthetic_symbol);
     }
     if (is_valid_entry_point && !lldb_symtab.FindSymbolContainingFileAddress(
                                     entry_point_file_addr)) {
