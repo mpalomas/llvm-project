@@ -276,6 +276,7 @@ bool RegBankLegalizeHelper::executeInWaterfallLoop(MachineIRBuilder &B,
     // v_cmpx writes EXEC, so it must be a terminator. Emit the copies into
     // register classes for all compares first, then the compares themselves.
     SmallVector<std::tuple<unsigned, Register, Register>, 4> Cmpxs;
+    Cmpxs.reserve(CmpxOperands.size());
     for (auto [CurrentLane, Op] : CmpxOperands) {
       bool Is64 = MRI.getType(Op).getSizeInBits() == 64;
       unsigned Opc = Is64 ? AMDGPU::V_CMPX_EQ_U64_nosdst_e32_term
