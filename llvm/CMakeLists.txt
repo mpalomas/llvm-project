@@ -908,6 +908,7 @@ if(LLVM_ENABLE_RPMALLOC)
 endif()
 
 set(LLVM_INTEGRATED_CRT_ALLOC "${LLVM_INTEGRATED_CRT_ALLOC}" CACHE PATH "Replace the Windows CRT allocator with any of {rpmalloc|mimalloc|snmalloc}. Only works with CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded.")
+set(LLVM_INTEGRATED_CRT_ALLOC_LIB "" CACHE FILEPATH "mimalloc only: explicit path to the static override object (mimalloc.obj) or library to link. If empty, <LLVM_INTEGRATED_CRT_ALLOC>/build/mimalloc.obj and the legacy out/msvc-x64/Release/mimalloc-static.lib are searched.")
 if(LLVM_INTEGRATED_CRT_ALLOC)
   if(NOT WIN32)
     message(FATAL_ERROR "LLVM_INTEGRATED_CRT_ALLOC is only supported on Windows.")

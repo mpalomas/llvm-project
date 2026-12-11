@@ -123,10 +123,33 @@ if(LLVM_INTEGRATED_CRT_ALLOC)
     set(system_libs ${system_libs} "mincore.lib" "${WL}-INCLUDE:malloc")
   elseif(LLVM_INTEGRATED_CRT_ALLOC MATCHES "mimalloc$")
     add_compile_definitions(LLVM_INTEGRATED_CRT_ALLOC="mimalloc")
-    set(MIMALLOC_LIB "${LLVM_INTEGRATED_CRT_ALLOC}/out/msvc-x64/Release/mimalloc-static.lib")
-    if(NOT EXISTS "${MIMALLOC_LIB}")
-	  message(FATAL_ERROR "Cannot find the mimalloc static library. To build it, first apply the patch from https://github.com/microsoft/mimalloc/issues/268 then build the Release x64 target through ${LLVM_INTEGRATED_CRT_ALLOC}\\ide\\vs2019\\mimalloc.sln")
+    # mimalloc >= 3.3 supports static override with the static release CRT
+    # (/MT). Its CMake build produces a single object file (mimalloc.obj) that
+    # takes precedence over the CRT's allocator definitions. The legacy
+    # VS-solution layout (mimalloc-static.lib) is still accepted.
+    if(LLVM_INTEGRATED_CRT_ALLOC_LIB)
+      set(MIMALLOC_LIB "${LLVM_INTEGRATED_CRT_ALLOC_LIB}")
+    else()
+      set(MIMALLOC_LIB "")
+      foreach(candidate
+          "${LLVM_INTEGRATED_CRT_ALLOC}/build/mimalloc.obj"
+          "${LLVM_INTEGRATED_CRT_ALLOC}/out/msvc-x64/Release/mimalloc-static.lib")
+        if(EXISTS "${candidate}")
+          set(MIMALLOC_LIB "${candidate}")
+          break()
+        endif()
+      endforeach()
     endif()
+    if(NOT MIMALLOC_LIB OR NOT EXISTS "${MIMALLOC_LIB}")
+      message(FATAL_ERROR "Cannot find the mimalloc static override object. "
+        "Build mimalloc (v3.3 or later) with:\n"
+        "  cmake -G Ninja -S ${LLVM_INTEGRATED_CRT_ALLOC} -B ${LLVM_INTEGRATED_CRT_ALLOC}/build "
+        "-DCMAKE_BUILD_TYPE=Release -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded "
+        "-DMI_OVERRIDE=ON -DMI_BUILD_OBJECT=ON -DMI_BUILD_SHARED=OFF -DMI_BUILD_TESTS=OFF\n"
+        "  cmake --build ${LLVM_INTEGRATED_CRT_ALLOC}/build\n"
+        "or set LLVM_INTEGRATED_CRT_ALLOC_LIB to the resulting mimalloc.obj.")
+    endif()
+    message(STATUS "Using mimalloc as the CRT allocator: ${MIMALLOC_LIB}")
     set(system_libs ${system_libs} "${MIMALLOC_LIB}" "${WL}-INCLUDE:malloc")
   endif()
 endif()
