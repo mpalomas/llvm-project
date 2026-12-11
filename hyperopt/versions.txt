@@ -1,0 +1,20 @@
+# Pinned external inputs for the hyperopt toolchain build.
+# Format: KEY=VALUE (no spaces around '='). Read by build-windows.ps1,
+# build-linux.sh and train/train.py. Bump a pin by editing one line.
+
+# The LLVM version this branch builds (must match llvm/cmake/Modules/LLVMVersion.cmake).
+LLVM_VERSION=23.1.7
+
+# mimalloc: static malloc override embedded in every toolchain executable.
+# v3 is upstream's recommended series. Static override with /MT on Windows needs >= 3.3.
+MIMALLOC_REPO=https://github.com/microsoft/mimalloc.git
+MIMALLOC_TAG=v3.7.2
+MIMALLOC_COMMIT=d152301e379fd5040408a9a1f60b4b0db9811ab4
+
+# Extra PGO/BOLT training corpus (small, fast, good coverage).
+SQLITE_URL=https://sqlite.org/2026/sqlite-amalgamation-3550000.zip
+SQLITE_SHA256=c3408626159420e3096ff78825648787eb92e3e1250ecbae1ea096cfeb1fd782
+SQLITE_DIR=sqlite-amalgamation-3550000
+HARFBUZZ_REPO=https://github.com/harfbuzz/harfbuzz.git
+HARFBUZZ_TAG=15.2.0
+HARFBUZZ_COMMIT=ed51d202cfd0c29372d3ee056eb0dc715688a410
